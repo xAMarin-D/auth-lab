@@ -31,6 +31,7 @@ cat > ../bff/.env <<EOF
 OIDC_ISSUER=http://localhost:8080/realms/auth-lab
 OIDC_CLIENT_ID=auth-lab-bff
 OIDC_CLIENT_SECRET=$bff_client_secret
+WEB_DIR=../portal/build/web
 EOF
 
 echo "Creados keycloak/.env y bff/.env"

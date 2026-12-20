@@ -38,12 +38,20 @@ Resultados:
 
 ## Fase 2: app Flutter "Portal"
 
-- [ ] Pantallas de inicio, perfil y cierre de sesión, servidas por el BFF
-- [ ] Manejo de carga, error y sesión expirada
+- [x] Pantallas de inicio, perfil y cierre de sesión, servidas por el BFF
+- [x] Manejo de carga, error y sesión expirada
+- [ ] Recorrer el flujo en el navegador y buscar la sesión desde su consola
 
 **Atacar:** buscar tokens desde la consola del navegador y llamar a `/auth/logout` sin el token CSRF.
 
 **Listo cuando:** el flujo completo funcione en el navegador y JavaScript no pueda leer la sesión.
+
+Resultados:
+
+- Las cookies `session` y `login` llevan `HttpOnly`: `document.cookie` no las ve. `/api/me` entrega solo nombre, correo y token CSRF; ningún token del proveedor.
+- El token CSRF vive solo en la memoria de la app y viaja en el encabezado `X-CSRF-Token`. Otro sitio puede hacer que el navegador envíe la cookie, pero no puede agregar ese encabezado.
+- `POST /auth/logout` sin el encabezado responde 403 y la sesión sigue abierta. Lo cubre el test `attack_logout_without_csrf_token_is_rejected`.
+- Cerrar sesión en el Portal no cierra la de Keycloak: al volver a entrar no pide contraseña. Se resuelve en la fase 4.
 
 ## Fase 3: perfilamiento
 
@@ -102,5 +110,6 @@ Resultados:
 - [ ] Administrador permanente con MFA, en reemplazo del temporal
 - [ ] Auditoría, respaldos y rotación de claves y secretos
 - [ ] Revisión contra OWASP ASVS
+- [ ] Content Security Policy estricta para el Portal, con las fuentes incluidas en la app: hoy Flutter descarga Roboto desde `fonts.gstatic.com`
 
 **Listo cuando:** exista una lista de riesgos conocidos y una forma probada de restaurar el sistema.

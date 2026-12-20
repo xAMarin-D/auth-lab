@@ -7,7 +7,9 @@ Laboratorio de autenticación: Flutter Web + BFF en Rust + Keycloak, con OAuth 2
 
 ## Arquitectura
 
-    navegador -> BFF (localhost:3000) -> Keycloak (localhost:8080)
+    navegador (Portal, Flutter Web) -> BFF (localhost:3000) -> Keycloak (localhost:8080)
+
+El BFF sirve la app desde su mismo origen: la cookie de sesión viaja sola, sin CORS, y la app nunca ve un token.
 
 Dentro del BFF, las dependencias apuntan hacia adentro:
 
@@ -18,8 +20,7 @@ Dentro del BFF, las dependencias apuntan hacia adentro:
 - `bff/crates/adapters`: HTTP (axum), OIDC, SQLite, reloj y tokens.
 - `bff/crates/server`: configuración, composición y arranque.
 - `keycloak/`: instalación, arranque y definición del realm.
-
-Pendiente: `app` (Flutter Web).
+- `portal/`: app Flutter Web, con capas por funcionalidad en `lib/features/<funcionalidad>/`: `domain`, `application` (casos de uso y puertos), `data` (BFF y navegador) y `presentation`. Las piezas se conectan en `lib/main.dart`.
 
 ## Primera vez
 
@@ -32,7 +33,14 @@ Y dentro de Ubuntu:
     bash keycloak/install.sh      # descarga Keycloak y verifica su hash
     bash keycloak/create-env.sh   # genera los secretos locales
 
+Flutter corre en Windows. Si tu `bff/.env` es anterior a la app, agrégale `WEB_DIR=../portal/build/web`.
+
 ## Ejecutar
+
+Compila la app en PowerShell, cada vez que la cambies:
+
+    cd portal
+    flutter build web --no-web-resources-cdn   # incluye el motor gráfico en vez de descargarlo de un CDN
 
 En una terminal de Ubuntu:
 
@@ -46,8 +54,8 @@ Y en otra, cuando Keycloak haya iniciado:
 
 | Dirección | Qué es | Cuenta |
 |---|---|---|
-| <http://localhost:3000/auth/login> | Login de la app | `ana` (user) o `beto` (user y admin) |
-| <http://localhost:3000/api/me> | Perfil de la sesión actual | |
+| <http://localhost:3000> | Portal | `ana` (user) o `beto` (user y admin) |
+| <http://localhost:3000/api/me> | Perfil de la sesión actual, en JSON | |
 | <http://localhost:8080/admin> | Consola de administración | `admin` |
 | <http://localhost:8080/realms/auth-lab/account> | Consola de cuenta del usuario | `ana` o `beto` |
 
@@ -71,10 +79,15 @@ En producción, los secretos irían en un gestor como Vault o el de tu nube, no 
 
 ## Tests
 
-Desde `bff/`. No necesitan internet ni Keycloak:
+No necesitan internet ni Keycloak. Desde `bff/`, en Ubuntu:
 
     cargo test --workspace
     cargo clippy --workspace --all-targets -- -D warnings
+
+Desde `portal/`, en Windows:
+
+    flutter test
+    flutter analyze
 
 ## Rutas del BFF
 
