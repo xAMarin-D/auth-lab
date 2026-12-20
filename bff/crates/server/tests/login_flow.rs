@@ -73,14 +73,12 @@ impl TestServer {
         self.get(browser, "/api/me").await.status() == StatusCode::OK
     }
 
-    async fn log_out(&self, browser: &Client, csrf_token: &str) -> StatusCode {
-        let response = browser
-            .post(format!("{}/auth/logout", self.url))
-            .header("x-csrf-token", csrf_token)
-            .send()
-            .await
-            .unwrap();
-        response.status()
+    async fn log_out(&self, browser: &Client, csrf_token: Option<&str>) -> StatusCode {
+        let mut request = browser.post(format!("{}/auth/logout", self.url));
+        if let Some(token) = csrf_token {
+            request = request.header("x-csrf-token", token);
+        }
+        request.send().await.unwrap().status()
     }
 }
 
@@ -117,7 +115,7 @@ async fn user_logs_in_sees_the_profile_and_logs_out() {
 
     let csrf_token = profile["csrfToken"].as_str().unwrap();
     assert_eq!(
-        server.log_out(&browser, csrf_token).await,
+        server.log_out(&browser, Some(csrf_token)).await,
         StatusCode::NO_CONTENT
     );
     assert!(!server.is_logged_in(&browser).await);
@@ -178,9 +176,21 @@ async fn attack_logout_with_a_forged_csrf_token_is_rejected() {
     server.log_in(&browser).await;
 
     assert_eq!(
-        server.log_out(&browser, "falso").await,
+        server.log_out(&browser, Some("falso")).await,
         StatusCode::FORBIDDEN
     );
+    assert!(server.is_logged_in(&browser).await);
+}
+
+/// Es lo que lograría otro sitio con un formulario: el navegador adjunta la cookie,
+/// pero no puede agregar el encabezado.
+#[tokio::test]
+async fn attack_logout_without_csrf_token_is_rejected() {
+    let server = TestServer::start(Tampering::None).await;
+    let browser = browser();
+    server.log_in(&browser).await;
+
+    assert_eq!(server.log_out(&browser, None).await, StatusCode::FORBIDDEN);
     assert!(server.is_logged_in(&browser).await);
 }
 
