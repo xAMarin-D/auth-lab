@@ -1,0 +1,25 @@
+# Secretos: solo se versionan las plantillas .env.example
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+
+# Datos locales
+*.db
+*.db-shm
+*.db-wal
+*.db-journal
+
+# Compilación
+target/
+build/
+.dart_tool/
+
+# Editores y sistema
+.idea/
+.DS_Store
+Thumbs.db

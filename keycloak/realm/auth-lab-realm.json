@@ -1,0 +1,61 @@
+{
+  "realm": "auth-lab",
+  "displayName": "Laboratorio de autenticación",
+  "enabled": true,
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "resetPasswordAllowed": false,
+  "bruteForceProtected": true,
+  "passwordPolicy": "length(12) and notUsername",
+  "internationalizationEnabled": true,
+  "supportedLocales": ["es", "en"],
+  "defaultLocale": "es",
+  "roles": {
+    "realm": [
+      { "name": "user", "description": "Acceso básico" },
+      { "name": "admin", "description": "Administra las aplicaciones del laboratorio" }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "auth-lab-bff",
+      "name": "BFF del laboratorio",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "${BFF_CLIENT_SECRET}",
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "redirectUris": ["http://localhost:3000/auth/callback"],
+      "webOrigins": [],
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      }
+    }
+  ],
+  "users": [
+    {
+      "username": "ana",
+      "enabled": true,
+      "email": "ana@example.com",
+      "emailVerified": true,
+      "firstName": "Ana",
+      "lastName": "Pérez",
+      "credentials": [{ "type": "password", "value": "${DEMO_USER_PASSWORD}", "temporary": false }],
+      "realmRoles": ["default-roles-auth-lab", "user"]
+    },
+    {
+      "username": "beto",
+      "enabled": true,
+      "email": "beto@example.com",
+      "emailVerified": true,
+      "firstName": "Beto",
+      "lastName": "Soto",
+      "credentials": [{ "type": "password", "value": "${DEMO_USER_PASSWORD}", "temporary": false }],
+      "realmRoles": ["default-roles-auth-lab", "user", "admin"]
+    }
+  ]
+}

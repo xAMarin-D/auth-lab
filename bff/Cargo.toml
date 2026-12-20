@@ -1,0 +1,49 @@
+[workspace]
+resolver = "3"
+members = ["crates/domain", "crates/application", "crates/adapters", "crates/server"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[workspace.dependencies]
+adapters = { path = "crates/adapters" }
+application = { path = "crates/application" }
+domain = { path = "crates/domain" }
+
+anyhow = "1"
+async-trait = "0.1"
+axum = "0.8"
+axum-extra = { version = "0.12", features = ["cookie"] }
+base64 = "0.23"
+chrono = "0.4"
+dotenvy = "0.15"
+getrandom = "0.4"
+openidconnect = "4.1"
+reqwest = { version = "0.12", default-features = false, features = ["cookies", "json"] }
+rsa = { version = "0.9", features = ["getrandom"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.11"
+sqlx = { version = "0.9", default-features = false, features = ["macros", "migrate", "runtime-tokio", "sqlite"] }
+subtle = "2"
+tempfile = "3"
+thiserror = "2"
+time = "0.3"
+tokio = { version = "1", features = ["macros", "net", "rt-multi-thread", "signal"] }
+tower-http = { version = "0.7", features = ["fs", "set-header"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+url = "2"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+unwrap_used = "warn"
+
+# Generar la clave RSA de los tests sin optimizar tarda demasiado.
+[profile.dev.package.num-bigint-dig]
+opt-level = 3
