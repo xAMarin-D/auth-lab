@@ -16,18 +16,25 @@ Cada fase tiene tres partes: **construir**, **atacar** y un criterio de **listo*
 - [x] Keycloak local con realm, cliente y usuarios de prueba definidos en código
 - [x] Login real de punta a punta con Keycloak
 
-## Fase 1: conocer Keycloak
+## Fase 1: conocer Keycloak (lista)
 
 Sin programar. Se hace en la consola de administración.
 
-- [ ] Ubicar realm, cliente, usuarios, roles, grupos y sesiones
-- [ ] Crear un usuario con contraseña temporal y entrar con él
-- [ ] Activar el registro de eventos y encontrar un login fallido
-- [ ] Cerrar la sesión de un usuario desde la consola
+- [x] Ubicar realm, cliente, usuarios, roles, grupos y sesiones
+- [x] Crear un usuario con contraseña temporal y entrar con él
+- [x] Activar el registro de eventos y encontrar un login fallido. Los eventos quedaron activos en el realm, por 7 días
+- [x] Cerrar la sesión de un usuario desde la consola
 
 **Atacar:** cambiar `redirect_uri` en la URL de login, quitar `code_challenge` y probar contraseñas hasta activar el bloqueo.
 
 **Listo cuando:** puedas explicar qué es un realm, un cliente y un rol, y por qué cerrar la sesión en Keycloak no cierra la del BFF.
+
+Resultados:
+
+- `redirect_uri` ajena: Keycloak responde 400 y no redirige, porque no confía en ese destino.
+- Sin `code_challenge`: Keycloak devuelve `invalid_request` a la redirect URI legítima y el BFF no crea sesión.
+- Fuerza bruta: dos fallos con menos de un segundo de diferencia bloquean la cuenta por un minuto (*quick login check*); a ritmo humano, el bloqueo llega a los 30 fallos. Bloqueada, ni la contraseña correcta entra y el mensaje no lo revela. Cualquiera puede bloquear a otro a propósito: se mitiga con el límite por IP de la fase 8.
+- Cerrar la sesión en Keycloak no cierra la del BFF: Keycloak solo participa al iniciar sesión, y después el BFF usa su propia sesión. Hasta la fase 4, que agrega el cierre por back-channel, la limitan la expiración por inactividad y la absoluta.
 
 ## Fase 2: app Flutter "Portal"
 

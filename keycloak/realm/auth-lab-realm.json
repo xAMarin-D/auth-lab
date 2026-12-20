@@ -7,6 +7,8 @@
   "resetPasswordAllowed": false,
   "bruteForceProtected": true,
   "passwordPolicy": "length(12) and notUsername",
+  "eventsEnabled": true,
+  "eventsExpiration": 604800,
   "internationalizationEnabled": true,
   "supportedLocales": ["es", "en"],
   "defaultLocale": "es",
